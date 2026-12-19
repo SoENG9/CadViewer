@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.14.6 应用图标背景：蓝图（深蓝对角渐变）+ 工程坐标纸网格。
+     网格作为背景纹理铺满 108 视口，自适应图标下被遮罩裁切仍然自然。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr xmlns:aapt="http://schemas.android.com/aapt" name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0" android:startY="0"
+                android:endX="108" android:endY="108"
+                android:startColor="#1A72C4"
+                android:endColor="#0A2C5E"/>
+        </aapt:attr>
+    </path>
+    <!-- 坐标纸网格（12 间距，白色 10% 透明） -->
+    <path android:strokeColor="#1AFFFFFF" android:strokeWidth="0.9"
+        android:pathData="M12,0 V108 M0,12 H108 M24,0 V108 M0,24 H108
+                          M36,0 V108 M0,36 H108 M48,0 V108 M0,48 H108
+                          M60,0 V108 M0,60 H108 M72,0 V108 M0,72 H108
+                          M84,0 V108 M0,84 H108 M96,0 V108 M0,96 H108"/>
+</vector>

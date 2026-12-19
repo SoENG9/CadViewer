@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">工程图查看器</string>
+    <string name="open_2d">打开 2D 图纸 (DXF / DWG / SVG / PLT / NC)</string>
+    <string name="open_3d">打开 3D 模型 (STL / OBJ / STEP / IGES 等)</string>
+    <string name="open_2d_short">打开 2D 图纸</string>
+    <string name="open_3d_short">打开 3D 模型</string>
+    <string name="sample_2d">2D 示例图纸</string>
+    <string name="sample_3d">3D 示例模型</string>
+    <string name="hint">2D：DXF、DWG、SVG/SVGZ、PDF、图片、HPGL (PLT)、G-code (NC)、Gerber / Excellon\n3D：STL、OBJ、PLY、OFF、3MF、AMF、glTF (GLB)、STEP (STP)、IGES、VRML/X3D、VTK、DAE\nPRT / SLDPRT / IPT / CATPart 等原生 CAD 格式请先在桌面端导出 STEP 或 PDF / DXF，详见下方「格式兼容与转换指引」。\n查看页点「测量」取两点即可量距离；2D 自动吸附端点，3D 拾取模型表面。\n2D 单指平移 / 双指缩放 / 双击复位；3D 单指旋转 / 双指缩放。</string>
+</resources>

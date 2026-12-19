@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.workbuddy.cadviewer"
+    android:versionCode="176"
+    android:versionName="1.28.3">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+
+    <uses-feature android:glEsVersion="0x00020000" android:required="true"/>
+
+    <!-- 导出图片到系统图库：仅 Android 9 及以下需要，Android 10+ 走 MediaStore 分区存储 -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28"/>
+
+    <application
+        android:name=".CadApp"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/AppTheme"
+        android:allowBackup="true"
+        android:extractNativeLibs="true">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- 从文件管理器 / 聊天附件「打开方式」直接进入，按扩展名自动分流。
+                 MIME 通配覆盖 PDF / 图片 / 二进制（多数 CAD 文件被识别为 octet-stream）。 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content" android:mimeType="application/pdf"/>
+                <data android:scheme="file" android:mimeType="application/pdf"/>
+                <data android:scheme="content" android:mimeType="image/*"/>
+                <data android:scheme="file" android:mimeType="image/*"/>
+                <data android:scheme="content" android:mimeType="application/octet-stream"/>
+                <data android:scheme="file" android:mimeType="application/octet-stream"/>
+                <data android:scheme="content" android:mimeType="text/plain"/>
+                <data android:scheme="file" android:mimeType="text/plain"/>
+                <!-- v1.22.0：zip 压缩包直接打开 -->
+                <data android:scheme="content" android:mimeType="application/zip"/>
+                <data android:scheme="file" android:mimeType="application/zip"/>
+                <data android:scheme="content" android:mimeType="application/x-zip-compressed"/>
+                <data android:scheme="file" android:mimeType="application/x-zip-compressed"/>
+                <data android:scheme="content" android:mimeType="application/x-zip"/>
+                <data android:scheme="file" android:mimeType="application/x-zip"/>
+            </intent-filter>
+            <!-- v1.21.0：接收「分享」进来的文件（微信/QQ/相册等 ACTION_SEND）。
+                 mimeType 用 */* 以覆盖各 App 给出的任意 CAD MIME；扩展名在代码里再判定。 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="*/*"/>
+            </intent-filter>
+            <!-- 按扩展名捕获原生 CAD 格式（含 file://）：命中后首页给出转换指引而非静默失败 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="file"/>
+                <data android:scheme="content"/>
+                <data android:pathPattern=".*\\.prt"/>
+                <data android:pathPattern=".*\\.asm"/>
+                <data android:pathPattern=".*\\.drw"/>
+                <data android:pathPattern=".*\\.sldprt"/>
+                <data android:pathPattern=".*\\.sldasm"/>
+                <data android:pathPattern=".*\\.slddrw"/>
+                <data android:pathPattern=".*\\.ipt"/>
+                <data android:pathPattern=".*\\.iam"/>
+                <data android:pathPattern=".*\\.idw"/>
+                <data android:pathPattern=".*\\.catpart"/>
+                <data android:pathPattern=".*\\.catproduct"/>
+                <data android:pathPattern=".*\\.catdrawing"/>
+                <data android:pathPattern=".*\\.cgr"/>
+                <data android:pathPattern=".*\\.3dxml"/>
+                <data android:pathPattern=".*\\.par"/>
+                <data android:pathPattern=".*\\.psm"/>
+                <data android:pathPattern=".*\\.dft"/>
+                <data android:pathPattern=".*\\.x_t"/>
+                <data android:pathPattern=".*\\.x_b"/>
+                <data android:pathPattern=".*\\.sat"/>
+                <data android:pathPattern=".*\\.sab"/>
+                <data android:pathPattern=".*\\.jt"/>
+                <data android:pathPattern=".*\\.3dm"/>
+                <data android:pathPattern=".*\\.f3d"/>
+                <data android:pathPattern=".*\\.dwf"/>
+                <data android:pathPattern=".*\\.dgn"/>
+                <data android:pathPattern=".*\\.step"/>
+                <data android:pathPattern=".*\\.stp"/>
+                <data android:pathPattern=".*\\.p21"/>
+                <data android:pathPattern=".*\\.iges"/>
+                <data android:pathPattern=".*\\.igs"/>
+                <data android:pathPattern=".*\\.stl"/>
+                <data android:pathPattern=".*\\.obj"/>
+                <data android:pathPattern=".*\\.ply"/>
+                <data android:pathPattern=".*\\.off"/>
+                <data android:pathPattern=".*\\.coff"/>
+                <data android:pathPattern=".*\\.3mf"/>
+                <data android:pathPattern=".*\\.gltf"/>
+                <data android:pathPattern=".*\\.glb"/>
+                <data android:pathPattern=".*\\.amf"/>
+                <data android:pathPattern=".*\\.wrl"/>
+                <data android:pathPattern=".*\\.vrml"/>
+                <data android:pathPattern=".*\\.x3d"/>
+                <data android:pathPattern=".*\\.x3dv"/>
+                <data android:pathPattern=".*\\.vtk"/>
+                <data android:pathPattern=".*\\.dae"/>
+                <data android:pathPattern=".*\\.dxf"/>
+                <data android:pathPattern=".*\\.dwg"/>
+                <data android:pathPattern=".*\\.svg"/>
+                <data android:pathPattern=".*\\.svgz"/>
+                <data android:pathPattern=".*\\.plt"/>
+                <data android:pathPattern=".*\\.hpgl"/>
+                <data android:pathPattern=".*\\.nc"/>
+                <data android:pathPattern=".*\\.gcode"/>
+                <data android:pathPattern=".*\\.gbr"/>
+                <data android:pathPattern=".*\\.drl"/>
+                <!-- v1.22.0：zip 压缩包 -->
+                <data android:pathPattern=".*\\.zip"/>
+                <!-- v1.25.0：PDF 与图片（页面位图格式），确保文件管理器里点这些格式能列出本 App -->
+                <data android:pathPattern=".*\\.pdf"/>
+                <data android:pathPattern=".*\\.PNG"/>
+                <data android:pathPattern=".*\\.png"/>
+                <data android:pathPattern=".*\\.jpg"/>
+                <data android:pathPattern=".*\\.jpeg"/>
+                <data android:pathPattern=".*\\.bmp"/>
+                <data android:pathPattern=".*\\.webp"/>
+                <data android:pathPattern=".*\\.gif"/>
+                <!-- 其余 2D/3D 支持格式补全（避免部分文件管理器 MIME 为空时漏匹配） -->
+                <data android:pathPattern=".*\\.svgz"/>
+                <data android:pathPattern=".*\\.hpgl"/>
+                <data android:pathPattern=".*\\.hpg"/>
+                <data android:pathPattern=".*\\.hgl"/>
+                <data android:pathPattern=".*\\.gcode"/>
+                <data android:pathPattern=".*\\.tap"/>
+                <data android:pathPattern=".*\\.ngc"/>
+                <data android:pathPattern=".*\\.cnc"/>
+                <data android:pathPattern=".*\\.gco"/>
+                <data android:pathPattern=".*\\.gtl"/>
+                <data android:pathPattern=".*\\.gbl"/>
+                <data android:pathPattern=".*\\.gko"/>
+                <data android:pathPattern=".*\\.gbs"/>
+                <data android:pathPattern=".*\\.gts"/>
+                <data android:pathPattern=".*\\.gto"/>
+                <data android:pathPattern=".*\\.gtp"/>
+                <data android:pathPattern=".*\\.gml"/>
+                <data android:pathPattern=".*\\.pho"/>
+                <data android:pathPattern=".*\\.art"/>
+                <data android:pathPattern=".*\\.xln"/>
+                <data android:pathPattern=".*\\.drd"/>
+                <data android:pathPattern=".*\\.coff"/>
+                <data android:pathPattern=".*\\.vrml"/>
+                <data android:pathPattern=".*\\.x3dv"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".ZipBrowserActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".DxfActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity android:name=".Model3DActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
+    </application>
+</manifest>

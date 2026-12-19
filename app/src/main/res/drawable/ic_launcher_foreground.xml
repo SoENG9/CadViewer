@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.14.7 应用图标前景：一张工程图纸——图框 + 标题栏格线 + 阶梯零件正视图
+     （圆孔、点划线中心线、带箭头的尺寸标注）+ 右上角圆规点题。
+     整组前景以中心 (54,54) 缩放 0.75：所有内容收进自适应图标安全圆 (r=33) 内，
+     圆形 / 鹅卵石 / 鱼眼遮罩都不会挡住图框四角。strokeWidth 预乘 1.22 补偿，
+     组缩放后实际约为原值 0.92，48px 桌面尺寸下线条依旧清晰。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54"
+        android:scaleX="0.75" android:scaleY="0.75">
+        <!-- 图框（圆角矩形） -->
+        <path android:strokeColor="#B8FFFFFF" android:strokeWidth="3.2"
+            android:pathData="M29,22 H79 A7,7 0 0 1 86,29 V79 A7,7 0 0 1 79,86 H29 A7,7 0 0 1 22,79 V29 A7,7 0 0 1 29,22 Z"/>
+        <!-- 标题栏：底部通栏双线 + 竖向分隔 -->
+        <path android:strokeColor="#B8FFFFFF" android:strokeWidth="2.44"
+            android:pathData="M22,72 H86 M22,79 H86 M64,72 V86"/>
+        <!-- 零件正视图：阶梯块 -->
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="4.15" android:strokeLineJoin="round"
+            android:pathData="M30,66 V46 H40 V36 H60 V66 Z"/>
+        <!-- 圆孔 -->
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="3.66"
+            android:pathData="M42.5,54 a6.5,6.5 0 1 0 13,0 a6.5,6.5 0 1 0 -13,0"/>
+        <!-- 中心线（拆段点划线，Android vector 无 dash） -->
+        <path android:strokeColor="#D9FFFFFF" android:strokeWidth="1.95"
+            android:pathData="M49,32 V37 M49,41 V47 M49,61 V66 M26,54 H33 M37,54 H42 M56,54 H62"/>
+        <!-- 尺寸标注线 + 界线 -->
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="2.07"
+            android:pathData="M30,69.5 H60 M30,67.5 V71.5 M60,67.5 V71.5"/>
+        <!-- 两端箭头 -->
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M30,69.5 L34,68 L34,71 Z M60,69.5 L56,68 L56,71 Z"/>
+        <!-- 右上角圆规：铰链 -->
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="2.93"
+            android:pathData="M69.8,30 a4.2,4.2 0 1 0 8.4,0 a4.2,4.2 0 1 0 -8.4,0"/>
+        <!-- 圆规双腿 -->
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="3.66" android:strokeLineCap="round"
+            android:pathData="M72.2,33 L67.5,45 M75.8,33 L80.5,44"/>
+        <!-- 针尖 / 笔尖 -->
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M66.2,44 L68.8,44 L67.5,48 Z M79.2,43 L81.8,43 L80.5,47 Z"/>
+    </group>
+</vector>
