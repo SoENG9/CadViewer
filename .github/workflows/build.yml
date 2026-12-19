@@ -27,7 +27,7 @@ jobs:
         run: bash tools/run_probes.sh
 
   build:
-    name: 构建 APK
+    name: 构建 APK（tools/build.sh）
     needs: probes
     runs-on: ubuntu-latest
     steps:
@@ -48,14 +48,31 @@ jobs:
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "build-tools;34.0.0" "platforms;android-34"
 
-      - name: Build APK
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          # 仓库不保存签名密钥：CI 用临时 debug keystore 签名，仅用于测试安装
+          # 仓库不保存签名密钥：优先用 Secrets 里的 release keystore（fork PR 无 Secrets 时回退 debug）
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "使用 release keystore 签名"
+          else
+            echo "未配置 RELEASE_KEYSTORE_BASE64，回退到临时 debug keystore（仅测试用）"
+          fi
+
+      - name: Build APK
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
+        run: |
           bash tools/build.sh
           mkdir -p dist
           VERSION=$(grep -oE 'android:versionName="[^"]+"' app/src/main/AndroidManifest.xml | head -1 | cut -d'"' -f2)
           cp CadViewer.apk "dist/CadViewer-${VERSION}.apk"
           echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          ls -la "dist/CadViewer-${VERSION}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -70,3 +87,22 @@ jobs:
         with:
           files: dist/CadViewer-${{ env.VERSION }}.apk
           generate_release_notes: true
+
+  gradle:
+    name: 校验 Gradle 工程（Android Studio 可打开）
+    needs: probes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble debug with Gradle
+        run: ./gradlew :app:assembleDebug --no-daemon --console=plain

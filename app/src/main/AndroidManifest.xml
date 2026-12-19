@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 包名由 Gradle 的 namespace / applicationId 声明（app/build.gradle.kts），
+     手工构建（tools/build.sh）会在临时副本中注入 package="com.workbuddy.cadviewer"。 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.workbuddy.cadviewer"
-    android:versionCode="176"
-    android:versionName="1.28.3">
+    android:versionCode="177"
+    android:versionName="1.28.4">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
 
@@ -18,8 +19,9 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme"
-        android:allowBackup="true"
-        android:extractNativeLibs="true">
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:extractNativeLibs="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

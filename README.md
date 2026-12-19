@@ -8,18 +8,21 @@
 - **零第三方 Java 依赖**：全部功能用 Android 系统 API + 自研解析/渲染实现，不引入 AndroidX / 网络库 / 统计 SDK；仅 `libdwg.so`（LibreDWG）与 `libstep.so`（OCCT）两个原生库。
 - **格式覆盖广**：2D 支持 DXF / DWG / SVG / PDF / 图片 / HPGL / G-code / Gerber；3D 支持 STL / OBJ / PLY / OFF / 3MF / AMF / glTF / STEP / IGES / VRML / X3D / VTK / DAE 等 80+ 扩展名。
 - **测量闭环**：2D 八种 + 3D 八种常用测量、精确拾取（长按 + 放大镜 + 吸附 + BVH）、公差判定、mm↔inch 双单位、批注与固化标注、导出 / 系统打印 / 框选。
+- **安装免解压**：`extractNativeLibs="false"`，两个 `.so` 不压缩写入并按 4K 页对齐，安装时不再复制到 `/data`，首启更快（代价是 APK 约 49MB，见下方说明）。
+- **不参与系统备份**：`allowBackup="false"`，批注、测量记录、最近打开只留在本机。
 - **可验证**：152 项桌面 JVM 回归探针（`tools/run_probes.sh`）覆盖单位换算、公差、圆弧面积、面轮廓、截面、zip 安全等核心算法，CI 每次提交自动运行。
 
 ## 开源说明
 
-- **许可证**：[GPL-3.0](LICENSE)。项目内置的 LibreDWG 0.14 为 GPLv3，因此整体以 GPL-3.0 发布；OCCT 为 LGPL-2.1（动态链接的独立 `libstep.so`），详见文末「原生库与许可」。
+- **许可证**：[GPL-3.0](LICENSE)。项目内置的 LibreDWG 0.14 为 GPLv3，因此整体以 GPL-3.0 发布；OCCT 为 LGPL-2.1（静态链入独立的 `libstep.so`，可按需重链接），详见 [NOTICE.md](NOTICE.md) 与文末「原生库与许可」。
+- **第三方源码**：`./tools/fetch_third_party.sh` 可一键下载 LibreDWG 0.14 与 OCCT 7.8.1 源码包，用于复现原生库构建。
 - **更新日志**：[CHANGELOG.md](CHANGELOG.md)（v1.0.1 → 当前版本的完整变更记录）
 - **问题反馈**：欢迎在 GitHub Issues 提交问题，附上复现步骤、机型与（可公开的）样本文件
 - **参与贡献**：见文末「参与贡献」
 
 ## 获取与安装
 
-- **安装包**：在 GitHub Releases 下载 `CadViewer-<版本>.apk`（已签名 v2 + v3，可直接安装，约 16.7MB）
+- **安装包**：在 GitHub Releases 下载 `CadViewer-<版本>.apk`（release 证书签名 v2 + v3，可直接安装）。v1.28.4 起 `.so` 不压缩（安装免解压），体积约 49MB；如需 16.7MB 的小包体，把 `AndroidManifest.xml` 的 `extractNativeLibs` 改回 `true` 重新构建即可（`tools/build.sh` 与 Gradle 都会自动改为压缩打包）
 - **系统要求**：Android 7.0（API 24）及以上，**64 位 ARM（arm64-v8a）**设备
 - **`samples/`**：内置示例（v1.20.0 精简为 2D / 3D 各 1 个：`01_flange.dxf` 法兰盘工程图、`11_flange.stl` 法兰盘模型），与 APK 内 `assets/` 一致，可单独传到手机打开
 - 首页示例按「2D / 3D」分组**默认折叠**，点一下标题（▸）才展开；另有第三个折叠分组「格式兼容与转换指引」
@@ -585,15 +588,26 @@ CadViewer/
 
 > `PickFeature` / `PickConfig` / `PickIndex` / `PickBVH` / `PickEngine` / `MeasureMath` / `Measure2D` / `MeasureMode` / `ClipPlane` / `FormatGuide` / `DrawSettings` / `ModelInfo` 与 `GerberParser` / `VrmlParser` / `AmfParser` / `X3dXmlParser` / `VtkParser` / `DaeParser` 均为纯 Java（不依赖 Android API），可在桌面 JVM 上直接跑回归与性能基准；各对话框与叠加层单独承载 Android UI，与数据层分离。
 
-## 重新编译（无需 Android Studio）
+## 重新编译
 
-依赖：JDK 17、Android SDK 的 `build-tools;34.0.0` 与 `platforms;android-34`，以及 `jniLibs/arm64-v8a/` 下已预编译好的两个 `.so`（无需自己编原生库即可出包）。
+依赖：JDK 17、Android SDK 的 `build-tools;34.0.0` 与 `platforms;android-34`，以及 `jniLibs/arm64-v8a/` 下已预编译好的两个 `.so`（无需自己编原生库即可出包）。两条构建路径产物等价，任选其一。
+
+### 方式 A：Gradle（Android Studio 可直接打开）
+
+```bash
+./gradlew :app:assembleDebug        # 产物 app/build/outputs/apk/debug/
+./gradlew :app:assembleRelease      # 产物 app/build/outputs/apk/release/
+```
+
+签名：复制 `keystore.properties.example` 为 `keystore.properties` 并填写 `storeFile / storePassword / keyAlias / keyPassword`（该文件已被 `.gitignore` 忽略）；也可改用环境变量 `KEYSTORE / KS_PASS / KEY_PASS / KS_ALIAS`。两者都没有时 release 会退回 debug 签名。版本号 / 版本码直接读 `AndroidManifest.xml`，Gradle 与手工构建共用同一份。
+
+### 方式 B：`tools/build.sh`（无需 Gradle / Android Studio）
 
 ```bash
 # 1) 构建 APK（脚本自动读取 ANDROID_HOME / ANDROID_SDK_ROOT）
 export ANDROID_HOME=/path/to/android-sdk          # 需含 build-tools/34.0.0 与 platforms/android-34
 export KEYSTORE=/path/to/your.keystore            # 可选；不设则自动生成一个临时 debug keystore
-export KS_PASS=yourpass KS_ALIAS=youralias        # 可选，与上面配套
+export KS_PASS=yourpass KEY_PASS=yourpass KS_ALIAS=youralias   # 可选，与上面配套
 ./tools/build.sh                                  # 输出 ./CadViewer.apk（版本取自 AndroidManifest.xml）
 
 # 2) 可选：跑桌面 JVM 回归（需下载 org.json，或设置 JSON_JAR 指向本地 jar）
@@ -604,9 +618,9 @@ python3 tools/gen_samples.py         # 重新生成 01~06 / 11~18 示例
 python3 tools/gen_extra_samples.py   # 重新生成 v1.0.11 新增格式示例（需 reportlab / Pillow）
 ```
 
-手工流程等价于 `aapt2 compile/link`（`-A assets`）→ `javac` → `d8` → 把 `classes.dex` 与 `lib/arm64-v8a/*.so` 加入 APK → `zipalign -p 4` → `apksigner sign`（v2+v3）。
+手工流程等价于 `aapt2 compile/link`（`-A assets`）→ `javac` → `d8` → 把 `classes.dex` 与 `lib/arm64-v8a/*.so` 加入 APK → `zipalign -p 4` → `apksigner sign`（v2+v3）。脚本会按清单 `extractNativeLibs` 自动决定 `.so` 是否压缩（`false` 不压缩 + 4K 对齐，`true` 压缩），并在 Windows Git Bash 下自动处理路径与 `.bat` 工具。
 
-GitHub Actions（`.github/workflows/build.yml`）会在每次 push / PR 时自动完成「跑回归 + 出 APK」，并把 APK 作为构建产物上传；打 tag 时自动创建 Release 并附上 APK。
+GitHub Actions（`.github/workflows/build.yml`）会在每次 push / PR 时自动完成「跑回归 + `tools/build.sh` 出 APK + Gradle 构建校验」，并把 APK 作为构建产物上传；打 tag 时自动创建 Release 并附上 APK。CI 优先使用 Secrets 中的 release keystore（`RELEASE_KEYSTORE_BASE64` / `KS_PASS` / `KEY_PASS` / `KS_ALIAS`）签名，fork PR 无 Secrets 时回退临时 debug 签名。
 
 ## 已知限制
 
@@ -664,7 +678,8 @@ GitHub Actions（`.github/workflows/build.yml`）会在每次 push / PR 时自�
 1. Fork 本仓库，从 `main` 切出特性分支；
 2. 改动核心测量 / 解析算法时，请在 `tools/Probe*.java` 中补充用例，并保证 `./tools/run_probes.sh` 全部通过；
 3. 提交前请清理个人隐私信息（签名文件、邮箱、电话、公司 / 客户图纸文件名等），样本文件请确认可公开；
-4. 提交 PR 时说明改动点、验证方式与影响的格式 / 功能。
+4. 提交 PR 时说明改动点、验证方式与影响的格式 / 功能；
+5. 涉及打包 / 清单的改动，请同时确认 `tools/build.sh` 与 `./gradlew :app:assembleRelease` 两条路径都能通过。
 
 ## 第三方组件与致谢
 
@@ -674,4 +689,4 @@ GitHub Actions（`.github/workflows/build.yml`）会在每次 push / PR 时自�
 | [Open CASCADE (OCCT)](https://dev.opencascade.org/) | 7.8.1 | LGPL-2.1 + 例外条款 | STEP / IGES 解析与面颜色（`libstep.so`） |
 | [AndroidX / 系统组件](https://developer.android.com/) | — | Apache-2.0 | 未引入第三方 Java 依赖，仅用 Android 系统 API |
 
-LibreDWG 与 OCCT 的源代码请从各自官方渠道获取；`app/src/main/jni/` 下为本项目对二者的 JNI 封装与补丁源码（含 `dwg2dxf.c` 的 `dwg_free` 无条件释放修复），编译方法见「重新编译原生库」。
+LibreDWG 与 OCCT 的源代码可用 `./tools/fetch_third_party.sh` 一键下载（或从各自官方渠道获取）；`app/src/main/jni/` 下为本项目对二者的 JNI 封装与补丁源码（含 `dwg2dxf.c` 的 `dwg_free` 无条件释放修复），编译方法见「重新编译原生库」，许可与重链接说明见 [NOTICE.md](NOTICE.md)。
